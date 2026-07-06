@@ -1,0 +1,65 @@
+=========================================================================
+POWER BI SEMANTIC LAYER & BUSINESS INTELLIGENCE SPECIFICATIONS
+PROJECT: Williams Property AI Operations Dashboard
+DATA SOURCE: Local Microsoft SQL Server (WilliamsPropertyOps)
+CONNECTIVITY TYPE: Import Mode
+=========================================================================
+
+[1. ENTITY-RELATIONSHIP SCHEMA MODELING]
+The semantic model utilizes a star schema configuration automatically mapped 
+via primary-to-foreign key relationships from the SQL Server backend:
+
+  * Units [UnitID] (1) ---------> (∞) Leases [UnitID]
+  * Tenants [TenantID] (1) -----> (∞) Leases [TenantID]
+
+-------------------------------------------------------------------------
+
+[2. ANALYTICS CALCULATIONS (DAX MEASURES)]
+
+Formula 1: Gross Monthly Revenue Tracker
+----------------------------------------
+Purpose: Dynamically sums total active rental yields across the portfolio.
+DAX Code:
+Gross Monthly Revenue = SUM(Leases[ActualRentCharged])
+Format Property: Currency ($) | 0 Decimal Places
+Target Value: $12,600 (Based on 7 active occupied units)
+
+Formula 2: Portfolio Vacant Unit Isolation
+------------------------------------------
+Purpose: Counts the precise number of assets with active vacancies.
+DAX Code:
+Vacant Units Count = CALCULATE(COUNT(Units[UnitID]), Units[CurrentStatus] = "Vacant")
+Format Property: Whole Number
+
+Formula 3: Total Portfolio Capacity Boundary
+---------------------------------------------
+Purpose: Establishes a scaling ceiling of total units for bounded visuals.
+DAX Code:
+Total Units Count = COUNT(Units[UnitID])
+Format Property: Whole Number
+
+Formula 4: Dynamic Portfolio Vacancy Rate
+-----------------------------------------
+Purpose: Calculates the current real estate vacancy metric safely.
+DAX Code:
+Vacancy Rate = DIVIDE([Vacant Units Count], [Total Units Count], 0)
+Format Property: Percentage (%) | 1 Decimal Place
+Target Value: 12.5% (Based on 1 vacant unit out of 8 total physical assets)
+
+-------------------------------------------------------------------------
+
+[3. VISUALIZATION MAPPING PROPERTIES]
+
+Visual Type 1: KPI Summary Card (Revenue)
+  * Data Field: [Gross Monthly Revenue]
+  * Core Metric Displayed: $12,600
+
+Visual Type 2: KPI Summary Card (Vacancy)
+  * Data Field: [Vacancy Rate]
+  * Core Metric Displayed: 12.5%
+
+Visual Type 3: Property Status Distribution Matrix
+  * Rows: Units[UnitNumber]
+  * Columns: Units[CurrentStatus]
+  * Values: Count of Units[UnitID]
+=========================================================================

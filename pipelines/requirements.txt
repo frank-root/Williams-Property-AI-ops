@@ -1,0 +1,14 @@
+# =========================================================================
+# PIPELINE DEPENDENCIES: WilliamsPropertyOps AI Automation Engine
+# ENVIRONMENT: Python 3.11+
+# INSTALLATION: pip install -r requirements.txt
+# =========================================================================
+
+# Database Connectivity via ODBC
+pyodbc>=4.0.39
+
+# AI API Interface Components 
+openai>=1.12.0
+
+# Essential Data Utilities
+pydantic>=2.6.1
